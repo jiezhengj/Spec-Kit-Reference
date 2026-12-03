@@ -1,4 +1,19 @@
-> 阅读对象：已经得到用户同意、正在为新目标项目执行一次性 Spec Kit 初始化的 Agent。目标项目完成后，其 Agent 不需要在本仓库读取本页。
+> 阅读对象：已经得到用户同意、正在为新目标项目执行一次性 Spec Kit 初始化的 Agent。本页与它引用的模板、助手脚本都从 GitHub 远端按需拉取，不要求本机保留 Reference 仓库。目标项目完成后，其 Agent 不需要再读取本页。
+
+# 取用本页与配套文件
+
+个人全局规则通过 `gh` 从 `jiezhengj/Spec-Kit-Reference` 的 `main` 分支拉取本页。执行初始化时，用同样的方式把模板和助手脚本取到临时目录：
+
+~~~bash
+gh api -H "Accept: application/vnd.github.raw" \
+  "repos/jiezhengj/Spec-Kit-Reference/contents/docs/PROJECT_AGENTS_TEMPLATE.md?ref=main" \
+  > "$TMPDIR/PROJECT_AGENTS_TEMPLATE.md"
+gh api -H "Accept: application/vnd.github.raw" \
+  "repos/jiezhengj/Spec-Kit-Reference/contents/scripts/spec_kit_component_updater.py?ref=main" \
+  > "$TMPDIR/spec_kit_component_updater.py"
+~~~
+
+若当前环境不支持 raw 响应头，改用 `gh api <endpoint> --jq .content` 并对输出做 base64 解码。`gh` 不可用、未登录或无法拉取时，说明原因并暂停初始化；不得只运行官方 CLI 而省掉本地项目规则块。
 
 # 初始化前检查
 
@@ -72,7 +87,7 @@ specify init --here --force --integration generic --integration-options="--comma
 
 # 写入目标项目规则
 
-从[项目规则模板](PROJECT_AGENTS_TEMPLATE.md)取得完整规则块，按下列合并规则写入目标项目根目录 `AGENTS.md`：
+从远端仓库取得[项目规则模板](https://github.com/jiezhengj/Spec-Kit-Reference/blob/main/docs/PROJECT_AGENTS_TEMPLATE.md)的完整规则块（拉取命令见“取用本页与配套文件”），按下列合并规则写入目标项目根目录 `AGENTS.md`：
 
 - 只替换规则块代码围栏中的唯一占位符 `{{SPEC_KIT_DOCUMENT_LANGUAGE}}`，填入初始化时已确认的语言名称；若代码围栏内占位符缺失或重复，停止并报告模板异常。
 - 恰有一对完整标记时，只替换标记之间的内容，保留块外全部字节和顺序。
@@ -82,7 +97,13 @@ specify init --here --force --integration generic --integration-options="--comma
 
 ## 交付更新助手
 
-新项目初始化完成并写入规则块后，把本仓库 `scripts/spec_kit_component_updater.py` 复制到目标项目 `.agent-support/spec_kit_component_updater.py`。此脚本不属于官方 CLI 管理路径；它只使用 Python 标准库调用官方 CLI，并由目标项目提交，因此任何 Agent 都可以运行同一个入口。
+新项目初始化完成并写入规则块后，把从远端拉取的 `scripts/spec_kit_component_updater.py` 复制到目标项目 `.agent-support/spec_kit_component_updater.py`。此脚本不属于官方 CLI 管理路径；它只使用 Python 标准库调用官方 CLI，并由目标项目提交，因此任何 Agent 都可以运行同一个入口。远端拉取命令：
+
+~~~bash
+gh api -H "Accept: application/vnd.github.raw" \
+  "repos/jiezhengj/Spec-Kit-Reference/contents/scripts/spec_kit_component_updater.py?ref=main" \
+  > "$TMPDIR/spec_kit_component_updater.py"
+~~~
 
 - 若目标路径不存在，创建父目录并复制脚本。
 - 若目标路径已有字节完全相同的脚本，保留原文件。
